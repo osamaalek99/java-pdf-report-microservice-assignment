@@ -1,4 +1,6 @@
 const { ApiError, sendAccountVerificationEmail } = require("../../utils");
+const { env } = require("../../config");
+const axios = require("axios");
 const {
     findAllStudents,
     findStudentDetail,
@@ -89,6 +91,29 @@ const deleteStudent = async (userId) => {
     return { message: "Student deleted successfully" };
 }
 
+const getStudentReportPdf = async (userId) => {
+    const baseUrl = env.JAVA_SERVICE_URL || "http://localhost:8081";
+    const url = `${baseUrl}/api/v1/students/${userId}/report`;
+
+    try {
+        const response = await axios.get(url, { responseType: "arraybuffer" });
+        return {
+            status: response.status,
+            headers: response.headers,
+            data: response.data,
+        };
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response) {
+            const status = error.response.status;
+            if (status === 404) {
+                throw new ApiError(404, "Student report not found");
+            }
+            throw new ApiError(502, "Report service error");
+        }
+        throw new ApiError(502, "Report service unavailable");
+    }
+};
+
 module.exports = {
     getAllStudents,
     getStudentDetail,
@@ -96,4 +121,5 @@ module.exports = {
     setStudentStatus,
     updateStudent,
     deleteStudent,
+    getStudentReportPdf,
 };

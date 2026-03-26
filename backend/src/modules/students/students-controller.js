@@ -6,6 +6,7 @@ const {
     setStudentStatus,
     updateStudent,
     deleteStudent,
+    getStudentReportPdf,
 } = require("./students-service");
 
 const parseStudentQuery = (req) => {
@@ -77,6 +78,19 @@ const handleDeleteStudent = asyncHandler(async (req, res) => {
     res.json(message);
 });
 
+const handleGetStudentReport = asyncHandler(async (req, res) => {
+    const { id: userId } = req.params;
+    const result = await getStudentReportPdf(userId);
+
+    const contentType = result.headers?.["content-type"] || "application/pdf";
+    const contentDisposition =
+        result.headers?.["content-disposition"] || `attachment; filename="student-${userId}-report.pdf"`;
+
+    res.setHeader("Content-Type", contentType);
+    res.setHeader("Content-Disposition", contentDisposition);
+    res.status(200).send(Buffer.from(result.data));
+});
+
 module.exports = {
     handleGetAllStudents,
     handleGetStudentDetail,
@@ -84,4 +98,5 @@ module.exports = {
     handleStudentStatus,
     handleUpdateStudent,
     handleDeleteStudent,
+    handleGetStudentReport,
 };
