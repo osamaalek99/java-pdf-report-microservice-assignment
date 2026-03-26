@@ -53,6 +53,12 @@ export const studentApi = api.injectEndpoints({
     }),
     getTeachers: builder.query<GetTeachers, void>({
       query: () => `/teachers`
+    }),
+    downloadStudentReport: builder.query<Blob, string>({
+      query: (id) => ({
+        url: `/students/${id}/report`,
+        responseHandler: (response) => response.blob()
+      })
     })
   })
 });
@@ -63,5 +69,6 @@ export const {
   useReviewStudentStatusMutation,
   useAddStudentMutation,
   useUpdateStudentMutation,
-  useGetTeachersQuery
+  useGetTeachersQuery,
+  useLazyDownloadStudentReportQuery
 } = studentApi;
