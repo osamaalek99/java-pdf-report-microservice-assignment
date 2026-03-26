@@ -2,16 +2,11 @@ import * as React from 'react';
 import {
   Box,
   FormControl,
-  FormControlLabel,
   FormHelperText,
-  FormLabel,
   InputLabel,
   MenuItem,
   Paper,
-  Radio,
-  RadioGroup,
   Select,
-  TextField,
   Typography
 } from '@mui/material';
 import { Controller, UseFormReturn } from 'react-hook-form';
@@ -29,6 +24,7 @@ import {
   useUpdateClassTeacherMutation
 } from '../api/class-teacher-api';
 import { useGetSectionsQuery } from '@/domains/section/api';
+import { useGetClassesQuery } from '@/domains/class/api';
 
 type ManageClassTeacherProps = {
   operation: string;
@@ -41,7 +37,8 @@ export const ManageClassTeacher: React.FC<ManageClassTeacherProps> = ({
   id,
   methods
 }) => {
-  const { data, isLoading } = useGetSectionsQuery();
+  const { data: sectionData, isLoading: sectionLoading } = useGetSectionsQuery();
+  const { data: classData, isLoading: classLoading } = useGetClassesQuery();
   const [getTeachers] = useLazyGetTeachersQuery();
   const [teachers, setTeachers] = React.useState<Teacher[]>([]);
   const [addClassTeacher, { isLoading: addingClassTeacher }] = useAddClassTeacherMutation();
@@ -49,10 +46,9 @@ export const ManageClassTeacher: React.FC<ManageClassTeacherProps> = ({
   const navigate = useNavigate();
 
   const {
-    register,
     handleSubmit,
     control,
-    formState: { errors },
+    formState: { errors: _errors },
     reset
   } = methods;
 
@@ -76,7 +72,7 @@ export const ManageClassTeacher: React.FC<ManageClassTeacherProps> = ({
       const result =
         operation === 'Add'
           ? await addClassTeacher(data).unwrap()
-          : await updateClassTeacher({ id: id!, ...data }).unwrap();
+          : await updateClassTeacher({ id: Number(id), ...data }).unwrap();
 
       toast.info(result.message);
       navigate('/app/class-teachers');
@@ -92,38 +88,60 @@ export const ManageClassTeacher: React.FC<ManageClassTeacherProps> = ({
           {operation} Class Teacher
         </Typography>
         <form onSubmit={handleSubmit(onSubmit)}>
-          <TextField
-            {...register('class')}
-            error={Boolean(errors.class)}
-            helperText={errors.class?.message}
-            label='Class Name'
-            fullWidth
-            size='small'
-            slotProps={{ inputLabel: { shrink: true } }}
-          />
-
-          <FormControl>
-            <FormLabel id='demo-controlled-radio-buttons-group' sx={{ mt: 2 }}>
-              Sections
-            </FormLabel>
+          <FormControl fullWidth size='small'>
+            <InputLabel id='class-for-dropdown' shrink>
+              Class
+            </InputLabel>
             <Controller
-              name='section'
+              name='classId'
               control={control}
-              render={({ field }) => (
-                <RadioGroup aria-labelledby='demo-controlled-radio-buttons-group' {...field}>
-                  {isLoading ? (
-                    <>loading...</>
-                  ) : (
-                    data?.sections?.map(({ name }) => (
-                      <FormControlLabel
-                        key={name}
-                        label={name}
-                        value={name}
-                        control={<Radio size='small' />}
-                      />
-                    ))
-                  )}
-                </RadioGroup>
+              render={({ field: { onChange, value }, fieldState: { error } }) => (
+                <>
+                  <Select
+                    labelId='class-for-dropdown'
+                    label='Class'
+                    value={value}
+                    onChange={onChange}
+                    notched
+                    disabled={classLoading}
+                  >
+                    {(classData?.classes || []).map((item) => (
+                      <MenuItem key={item.id} value={item.id}>
+                        {item.name}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                  <FormHelperText>{error?.message}</FormHelperText>
+                </>
+              )}
+            />
+          </FormControl>
+
+          <FormControl fullWidth sx={{ mt: 2 }} size='small'>
+            <InputLabel id='section-for-dropdown' shrink>
+              Section
+            </InputLabel>
+            <Controller
+              name='sectionId'
+              control={control}
+              render={({ field: { onChange, value }, fieldState: { error } }) => (
+                <>
+                  <Select
+                    labelId='section-for-dropdown'
+                    label='Section'
+                    value={value}
+                    onChange={onChange}
+                    notched
+                    disabled={sectionLoading}
+                  >
+                    {(sectionData?.sections || []).map((item) => (
+                      <MenuItem key={item.id} value={item.id}>
+                        {item.name}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                  <FormHelperText>{error?.message}</FormHelperText>
+                </>
               )}
             />
           </FormControl>
@@ -133,7 +151,7 @@ export const ManageClassTeacher: React.FC<ManageClassTeacherProps> = ({
               Teacher
             </InputLabel>
             <Controller
-              name='teacher'
+              name='teacherId'
               control={control}
               render={({ field: { onChange, value }, fieldState: { error } }) => (
                 <>

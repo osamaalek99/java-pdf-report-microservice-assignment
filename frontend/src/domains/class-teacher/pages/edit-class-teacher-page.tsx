@@ -10,9 +10,9 @@ import { ManageClassTeacher } from '../components';
 import { useGetClassTeacherDetailQuery } from '../api/class-teacher-api';
 
 const initialState = {
-  class: '',
-  section: '',
-  teacher: 0
+  classId: 0,
+  sectionId: 0,
+  teacherId: 0
 };
 
 export const EditClassTeacher = () => {
@@ -26,8 +26,8 @@ export const EditClassTeacher = () => {
 
   React.useEffect(() => {
     if (classTeacherDetail) {
-      const { class: className, section, teacher } = classTeacherDetail;
-      methods.reset({ class: className, section, teacher });
+      const { classId, sectionId, teacherId } = classTeacherDetail;
+      methods.reset({ classId, sectionId, teacherId });
     }
   }, [classTeacherDetail, methods]);
 

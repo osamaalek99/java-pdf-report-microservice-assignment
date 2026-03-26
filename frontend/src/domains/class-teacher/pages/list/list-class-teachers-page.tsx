@@ -9,9 +9,9 @@ import { ManageClassTeacher } from '../../components';
 import { ClassTeacherData } from './class-teacher-data';
 
 const initialState = {
-  class: '',
-  section: '',
-  teacher: 0
+  classId: 0,
+  sectionId: 0,
+  teacherId: 0
 };
 
 export const ListClassTeachers = () => {

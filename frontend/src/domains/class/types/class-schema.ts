@@ -11,7 +11,7 @@ export const ClassDataSchema = z.object({
 });
 
 export const ClassTeacherSchema = z.object({
-  class: z.string().min(1, 'Class name is required'),
-  section: z.string(),
-  teacher: z.number().min(1, 'Teacher is required')
+  classId: z.number().min(1, 'Class is required'),
+  sectionId: z.number().min(1, 'Section is required'),
+  teacherId: z.number().min(1, 'Teacher is required')
 });

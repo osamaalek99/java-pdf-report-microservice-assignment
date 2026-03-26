@@ -13,15 +13,15 @@ const handleGetClassTeacherDetail = asyncHandler(async (req, res) => {
 });
 
 const handleAddClassTeacher = asyncHandler(async (req, res) => {
-    const { class: className, section, teacher } = req.body;
-    const message = await addNewClassTeacher({ className, section, teacher });
+    const payload = req.body;
+    const message = await addNewClassTeacher(payload);
     res.json(message);
 });
 
 const handleUpdateClassTeacherDetail = asyncHandler(async (req, res) => {
     const { id } = req.params;
-    const { class: className, section, teacher } = req.body;
-    const message = await updateClassTeacher({ className, section, teacher, id });
+    const payload = req.body;
+    const message = await updateClassTeacher({ ...payload, id });
     res.json(message);
 });
 

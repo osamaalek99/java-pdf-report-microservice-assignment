@@ -14,15 +14,15 @@ export const ClassTeacherData = () => {
   const columns: MRT_ColumnDef<ClassTeacherDetail>[] = React.useMemo(
     () => [
       {
-        accessorKey: 'class',
+        accessorKey: 'className',
         header: 'CLASS'
       },
       {
-        accessorKey: 'sections',
-        header: 'SECTIONS'
+        accessorKey: 'sectionName',
+        header: 'SECTION'
       },
       {
-        accessorKey: 'teacher',
+        accessorKey: 'teacherName',
         header: 'CLASS TEACHER'
       }
     ],
