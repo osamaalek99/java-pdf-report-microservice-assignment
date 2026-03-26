@@ -1,8 +1,0 @@
-server:
-  port: ${SERVER_PORT:8081}
-
-backend:
-  base-url: ${BACKEND_BASE_URL:http://localhost:5007/api/v1}
-
-report:
-  service-token: ${REPORT_SERVICE_TOKEN:}
