@@ -34,3 +34,12 @@ curl -L -o student-report.pdf \
   -H 'x-csrf-token: <csrf>' \
   -b 'accessToken=<...>; refreshToken=<...>; csrfToken=<csrf>'
 ```
+
+## Optional: Java-service POST fast-path
+Generates a PDF directly from a provided student JSON payload (no backend call).
+```bash
+curl -L -o student-report.pdf \
+  'http://localhost:8081/api/v1/students/report' \
+  -H 'content-type: application/json' \
+  --data '{"id":123,"name":"Test Student","email":"test@example.com"}'
+```

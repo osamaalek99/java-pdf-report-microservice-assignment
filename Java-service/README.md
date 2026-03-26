@@ -18,8 +18,11 @@ cd Java-service
 
 ## API
 - `GET /api/v1/students/{id}/report` → downloads a PDF report for the student.
+- `POST /api/v1/students/report` → generates a PDF from a provided student JSON payload (optional fast-path).
 
 ### Auth headers
 This service expects the caller (typically the Node backend) to forward backend auth:
 - `Cookie` (must include `accessToken`, `refreshToken`, `csrfToken`)
 - `X-CSRF-Token` (must match the `csrfToken` cookie)
+
+For `POST /api/v1/students/report`, backend auth headers are not required (no backend call). If `REPORT_SERVICE_TOKEN` is set, include `X-Report-Service-Token`.

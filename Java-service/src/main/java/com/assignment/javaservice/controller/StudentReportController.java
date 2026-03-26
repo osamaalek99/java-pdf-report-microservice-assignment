@@ -15,6 +15,8 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -66,6 +68,34 @@ public class StudentReportController {
     } catch (BackendCallFailedException e) {
       return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
           .body(Map.of("error", "Backend call failed", "status", e.statusCode()));
+    } catch (Exception e) {
+      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("error", "Failed to generate report"));
+    }
+  }
+
+  @PostMapping("/report")
+  public ResponseEntity<?> createStudentReport(
+      @RequestHeader(value = "X-Report-Service-Token", required = false) String providedToken,
+      @RequestBody(required = false) JsonNode student) {
+    try {
+      if (!reportServiceToken.isBlank()) {
+        if (providedToken == null || !reportServiceToken.equals(providedToken)) {
+          return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Unauthorized"));
+        }
+      }
+
+      if (student == null || student.isNull() || student.isMissingNode()) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("error", "Missing student payload"));
+      }
+
+      byte[] pdf = pdfReportService.generateStudentReport(student);
+      String id = student.hasNonNull("id") ? student.get("id").asText() : "unknown";
+
+      HttpHeaders headers = new HttpHeaders();
+      headers.setContentType(MediaType.APPLICATION_PDF);
+      headers.setContentDisposition(
+          ContentDisposition.attachment().filename("student-" + id + "-report.pdf").build());
+      return new ResponseEntity<>(pdf, headers, HttpStatus.OK);
     } catch (Exception e) {
       return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("error", "Failed to generate report"));
     }

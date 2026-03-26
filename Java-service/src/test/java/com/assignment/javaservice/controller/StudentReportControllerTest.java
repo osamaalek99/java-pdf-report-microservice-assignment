@@ -4,6 +4,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -11,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.assignment.javaservice.client.BackendClient;
 import com.assignment.javaservice.service.PdfReportService;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.http.MediaType;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -42,5 +44,22 @@ class StudentReportControllerTest {
         .andExpect(header().string("Content-Disposition", org.hamcrest.Matchers.containsString("student-1-report.pdf")))
         .andExpect(content().bytes(new byte[] {1, 2, 3, 4}));
   }
-}
 
+  @Test
+  void postReportReturnsNonEmptyPdfBytes() throws Exception {
+    when(pdfReportService.generateStudentReport(any())).thenReturn(new byte[] {9, 8, 7});
+
+    mockMvc
+        .perform(
+            post("/api/v1/students/report")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"id\":123,\"name\":\"Posted Student\"}"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType("application/pdf"))
+        .andExpect(
+            header().string(
+                "Content-Disposition",
+                org.hamcrest.Matchers.containsString("student-123-report.pdf")))
+        .andExpect(content().bytes(new byte[] {9, 8, 7}));
+  }
+}

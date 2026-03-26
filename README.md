@@ -35,6 +35,7 @@ cd Java-service
 ## Report download
 - Backend endpoint (proxies to Java-service): `GET /api/v1/students/:id/report`
 - UI: open a student profile and click **Download PDF**.
+- Optional Java-service endpoint: `POST http://localhost:8081/api/v1/students/report` (generate PDF from provided student JSON; not used by Node).
 
 ## What was implemented
 - Backend: completed student endpoints (`GET/POST/PUT/DELETE /api/v1/students`, `POST /api/v1/students/:id/status`).
