@@ -1,4 +1,5 @@
 const { processDBRequest } = require("../../utils");
+const { db } = require("../../config");
 
 const getRoleId = async (roleName) => {
     const query = "SELECT id FROM roles WHERE name ILIKE $1";
@@ -14,9 +15,11 @@ const findAllStudents = async (payload) => {
             t1.id,
             t1.name,
             t1.email,
+            t2.name AS role,
             t1.last_login AS "lastLogin",
             t1.is_active AS "systemAccess"
         FROM users t1
+        JOIN roles t2 ON t1.role_id = t2.id
         LEFT JOIN user_profiles t3 ON t1.id = t3.user_id
         WHERE t1.role_id = 3`;
     let queryParams = [];
@@ -98,6 +101,28 @@ const findStudentToSetStatus = async ({ userId, reviewerId, status }) => {
     return rowCount
 }
 
+const deleteStudentById = async (userId) => {
+    const client = await db.connect();
+    try {
+        await client.query("BEGIN");
+
+        await client.query("DELETE FROM user_leaves WHERE user_id = $1", [userId]);
+        await client.query("DELETE FROM user_leave_policy WHERE user_id = $1", [userId]);
+        await client.query("DELETE FROM user_refresh_tokens WHERE user_id = $1", [userId]);
+        await client.query("DELETE FROM user_profiles WHERE user_id = $1", [userId]);
+
+        const { rowCount } = await client.query("DELETE FROM users WHERE id = $1 AND role_id = 3", [userId]);
+
+        await client.query("COMMIT");
+        return rowCount;
+    } catch (error) {
+        await client.query("ROLLBACK");
+        throw error;
+    } finally {
+        client.release();
+    }
+};
+
 const findStudentToUpdate = async (paylaod) => {
     const { basicDetails: { name, email }, id } = paylaod;
     const currentDate = new Date();
@@ -117,5 +142,6 @@ module.exports = {
     addOrUpdateStudent,
     findStudentDetail,
     findStudentToSetStatus,
-    findStudentToUpdate
+    findStudentToUpdate,
+    deleteStudentById
 };

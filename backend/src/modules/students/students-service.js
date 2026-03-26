@@ -1,10 +1,16 @@
 const { ApiError, sendAccountVerificationEmail } = require("../../utils");
-const { findAllStudents, findStudentDetail, findStudentToSetStatus, addOrUpdateStudent } = require("./students-repository");
+const {
+    findAllStudents,
+    findStudentDetail,
+    findStudentToSetStatus,
+    addOrUpdateStudent,
+    deleteStudentById,
+} = require("./students-repository");
 const { findUserById } = require("../../shared/repository");
 
 const checkStudentId = async (id) => {
     const isStudentFound = await findUserById(id);
-    if (!isStudentFound) {
+    if (!isStudentFound || isStudentFound.role_id !== 3) {
         throw new ApiError(404, "Student not found");
     }
 }
@@ -35,16 +41,19 @@ const addNewStudent = async (payload) => {
     try {
         const result = await addOrUpdateStudent(payload);
         if (!result.status) {
-            throw new ApiError(500, result.message);
+            throw new ApiError(400, result.message);
         }
 
         try {
             await sendAccountVerificationEmail({ userId: result.userId, userEmail: payload.email });
-            return { message: ADD_STUDENT_AND_EMAIL_SEND_SUCCESS };
+            return { message: ADD_STUDENT_AND_EMAIL_SEND_SUCCESS, id: result.userId };
         } catch (error) {
-            return { message: ADD_STUDENT_AND_BUT_EMAIL_SEND_FAIL }
+            return { message: ADD_STUDENT_AND_BUT_EMAIL_SEND_FAIL, id: result.userId }
         }
     } catch (error) {
+        if (error instanceof ApiError) {
+            throw error;
+        }
         throw new ApiError(500, "Unable to add student");
     }
 }
@@ -69,10 +78,22 @@ const setStudentStatus = async ({ userId, reviewerId, status }) => {
     return { message: "Student status changed successfully" };
 }
 
+const deleteStudent = async (userId) => {
+    await checkStudentId(userId);
+
+    const affectedRow = await deleteStudentById(userId);
+    if (affectedRow <= 0) {
+        throw new ApiError(500, "Unable to delete student");
+    }
+
+    return { message: "Student deleted successfully" };
+}
+
 module.exports = {
     getAllStudents,
     getStudentDetail,
     addNewStudent,
     setStudentStatus,
     updateStudent,
+    deleteStudent,
 };
