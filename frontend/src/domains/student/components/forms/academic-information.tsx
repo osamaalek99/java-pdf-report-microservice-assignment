@@ -21,7 +21,6 @@ import { useGetSectionsQuery } from '@/domains/section/api';
 
 export const AcademicInformation = () => {
   const {
-    register,
     control,
     formState: { errors }
   } = useFormContext<StudentProps>();
@@ -94,14 +93,22 @@ export const AcademicInformation = () => {
             )}
           />
         </FormControl>
-        <Box>
-          <TextField
-            {...register('roll')}
-            error={Boolean(errors.roll)}
-            helperText={errors.roll?.message}
-            label='Roll'
-            size='small'
-            slotProps={{ inputLabel: { shrink: true } }}
+        <Box sx={{ width: '150px' }}>
+          <Controller
+            name='roll'
+            control={control}
+            render={({ field: { onChange, value }, fieldState: { error } }) => (
+              <TextField
+                label='Roll'
+                size='small'
+                type='number'
+                value={value || ''}
+                onChange={(e) => onChange(e.target.value === '' ? 0 : Number(e.target.value))}
+                error={Boolean(error)}
+                helperText={error?.message}
+                slotProps={{ inputLabel: { shrink: true } }}
+              />
+            )}
           />
         </Box>
         <Box>

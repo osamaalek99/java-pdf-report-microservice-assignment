@@ -6,7 +6,7 @@ import { DATE_FORMAT, getFormattedDate } from '@/utils/helpers/date';
 type PersonalDetailProps = {
   dob: string | Date;
   gender: string;
-  roll: string;
+  roll: number | string;
   admissionDate: string | Date;
   currentAddress: string;
   permanentAddress: string;

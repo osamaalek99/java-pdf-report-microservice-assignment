@@ -48,7 +48,6 @@ export const ManageClassTeacher: React.FC<ManageClassTeacherProps> = ({
   const {
     handleSubmit,
     control,
-    formState: { errors: _errors },
     reset
   } = methods;
 
