@@ -88,7 +88,15 @@ const handleGetStudentReport = asyncHandler(async (req, res) => {
 
     res.setHeader("Content-Type", contentType);
     res.setHeader("Content-Disposition", contentDisposition);
-    res.status(200).send(Buffer.from(result.data));
+    res.status(result.status || 200);
+    if (result.data && typeof result.data.pipe === "function") {
+        result.data.on("error", (err) => {
+            res.destroy(err);
+        });
+        result.data.pipe(res);
+        return;
+    }
+    res.status(502).json({ error: "Invalid report response" });
 });
 
 module.exports = {

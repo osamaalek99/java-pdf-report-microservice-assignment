@@ -19,6 +19,7 @@ const env = {
   COOKIE_DOMAIN: process.env.COOKIE_DOMAIN,
   RESEND_API_KEY: process.env.RESEND_API_KEY,
   JAVA_SERVICE_URL: process.env.JAVA_SERVICE_URL,
+  REPORT_SERVICE_TOKEN: process.env.REPORT_SERVICE_TOKEN,
 };
 
 module.exports = { env };

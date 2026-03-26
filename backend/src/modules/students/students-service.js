@@ -96,7 +96,12 @@ const getStudentReportPdf = async (userId) => {
     const url = `${baseUrl}/api/v1/students/${userId}/report`;
 
     try {
-        const response = await axios.get(url, { responseType: "arraybuffer" });
+        const response = await axios.get(url, {
+            responseType: "stream",
+            headers: env.REPORT_SERVICE_TOKEN
+                ? { "X-Report-Service-Token": env.REPORT_SERVICE_TOKEN }
+                : undefined,
+        });
         return {
             status: response.status,
             headers: response.headers,
@@ -107,6 +112,9 @@ const getStudentReportPdf = async (userId) => {
             const status = error.response.status;
             if (status === 404) {
                 throw new ApiError(404, "Student report not found");
+            }
+            if (status === 401 || status === 403) {
+                throw new ApiError(502, "Report service authentication failed");
             }
             throw new ApiError(502, "Report service error");
         }

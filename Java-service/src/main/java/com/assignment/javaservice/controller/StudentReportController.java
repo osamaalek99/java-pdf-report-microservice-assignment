@@ -7,6 +7,7 @@ import com.assignment.javaservice.client.BackendUnavailableException;
 import com.assignment.javaservice.service.PdfReportService;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.Map;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -16,21 +17,35 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestHeader;
 
 @RestController
 @RequestMapping("/api/v1/students")
 public class StudentReportController {
   private final BackendClient backendClient;
   private final PdfReportService pdfReportService;
+  private final String reportServiceToken;
 
-  public StudentReportController(BackendClient backendClient, PdfReportService pdfReportService) {
+  public StudentReportController(
+      BackendClient backendClient,
+      PdfReportService pdfReportService,
+      @Value("${report.service-token:}") String reportServiceToken) {
     this.backendClient = backendClient;
     this.pdfReportService = pdfReportService;
+    this.reportServiceToken = reportServiceToken == null ? "" : reportServiceToken;
   }
 
   @GetMapping("/{id}/report")
-  public ResponseEntity<?> getStudentReport(@PathVariable("id") String id) {
+  public ResponseEntity<?> getStudentReport(
+      @PathVariable("id") String id,
+      @RequestHeader(value = "X-Report-Service-Token", required = false) String providedToken) {
     try {
+      if (!reportServiceToken.isBlank()) {
+        if (providedToken == null || !reportServiceToken.equals(providedToken)) {
+          return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Unauthorized"));
+        }
+      }
+
       JsonNode student = backendClient.getStudentById(id);
       byte[] pdf = pdfReportService.generateStudentReport(student);
 
@@ -50,4 +65,3 @@ public class StudentReportController {
     }
   }
 }
-

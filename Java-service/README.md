@@ -16,6 +16,7 @@ cd Java-service
 - `BACKEND_BASE_URL` (default `http://localhost:5007/api/v1`)
 - `BACKEND_USERNAME` (default `admin@school-admin.com`)
 - `BACKEND_PASSWORD` (default `3OU4zn3q6Zh9`)
+- `REPORT_SERVICE_TOKEN` (optional; if set, requests must include `X-Report-Service-Token`)
 
 ## API
 - `GET /api/v1/students/{id}/report` → downloads a PDF report for the student.
