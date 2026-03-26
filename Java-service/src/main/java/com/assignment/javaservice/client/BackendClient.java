@@ -8,7 +8,6 @@ import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpStatusCodeException;
@@ -17,31 +16,28 @@ import org.springframework.web.client.RestTemplate;
 @Component
 public class BackendClient {
   private final BackendProperties backendProperties;
-  private final BackendSessionManager sessionManager;
   private final RestTemplate restTemplate;
   private final ObjectMapper objectMapper;
 
   public BackendClient(
-      BackendProperties backendProperties, BackendSessionManager sessionManager, ObjectMapper objectMapper) {
+      BackendProperties backendProperties, ObjectMapper objectMapper) {
     this.backendProperties = backendProperties;
-    this.sessionManager = sessionManager;
     this.objectMapper = objectMapper;
     this.restTemplate = new RestTemplateBuilder().build();
   }
 
-  public JsonNode getStudentById(String id) {
-    return withRetry(() -> doGetStudentById(id));
+  public JsonNode getStudentById(String id, String cookieHeader, String csrfToken) {
+    return doGetStudentById(id, cookieHeader, csrfToken);
   }
 
-  private JsonNode doGetStudentById(String id) {
-    BackendSession session = sessionManager.getOrLogin();
+  private JsonNode doGetStudentById(String id, String cookieHeader, String csrfToken) {
     URI uri = URI.create(backendProperties.baseUrl() + "/students/" + id);
 
     try {
       HttpHeaders headers = new HttpHeaders();
       headers.setAccept(java.util.List.of(MediaType.APPLICATION_JSON));
-      headers.set(HttpHeaders.COOKIE, session.cookieHeader());
-      headers.set("X-CSRF-Token", session.csrfToken());
+      headers.set(HttpHeaders.COOKIE, cookieHeader);
+      headers.set("X-CSRF-Token", csrfToken);
       HttpEntity<Void> entity = new HttpEntity<>(headers);
 
       String body = restTemplate.exchange(uri, HttpMethod.GET, entity, String.class).getBody();
@@ -54,28 +50,5 @@ public class BackendClient {
     } catch (Exception e) {
       throw new BackendUnavailableException("Failed to call backend");
     }
-  }
-
-  private JsonNode withRetry(SupplierWithException<JsonNode> action) {
-    try {
-      return action.get();
-    } catch (BackendCallFailedException e) {
-      if (isAuthOrCsrfFailure(e.statusCode())) {
-        sessionManager.clear();
-        return action.get();
-      }
-      throw e;
-    }
-  }
-
-  private static boolean isAuthOrCsrfFailure(int statusCode) {
-    return statusCode == HttpStatus.UNAUTHORIZED.value()
-        || statusCode == HttpStatus.FORBIDDEN.value()
-        || statusCode == HttpStatus.BAD_REQUEST.value();
-  }
-
-  @FunctionalInterface
-  private interface SupplierWithException<T> {
-    T get();
   }
 }

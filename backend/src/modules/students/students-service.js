@@ -91,16 +91,20 @@ const deleteStudent = async (userId) => {
     return { message: "Student deleted successfully" };
 }
 
-const getStudentReportPdf = async (userId) => {
+const getStudentReportPdf = async ({ userId, cookieHeader, csrfToken }) => {
     const baseUrl = env.JAVA_SERVICE_URL || "http://localhost:8081";
     const url = `${baseUrl}/api/v1/students/${userId}/report`;
 
     try {
         const response = await axios.get(url, {
             responseType: "stream",
-            headers: env.REPORT_SERVICE_TOKEN
-                ? { "X-Report-Service-Token": env.REPORT_SERVICE_TOKEN }
-                : undefined,
+            headers: {
+                ...(env.REPORT_SERVICE_TOKEN
+                    ? { "X-Report-Service-Token": env.REPORT_SERVICE_TOKEN }
+                    : {}),
+                ...(cookieHeader ? { Cookie: cookieHeader } : {}),
+                ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {}),
+            },
         });
         return {
             status: response.status,

@@ -38,7 +38,9 @@ public class StudentReportController {
   @GetMapping("/{id}/report")
   public ResponseEntity<?> getStudentReport(
       @PathVariable("id") String id,
-      @RequestHeader(value = "X-Report-Service-Token", required = false) String providedToken) {
+      @RequestHeader(value = "X-Report-Service-Token", required = false) String providedToken,
+      @RequestHeader(value = "Cookie", required = false) String cookieHeader,
+      @RequestHeader(value = "X-CSRF-Token", required = false) String csrfToken) {
     try {
       if (!reportServiceToken.isBlank()) {
         if (providedToken == null || !reportServiceToken.equals(providedToken)) {
@@ -46,7 +48,11 @@ public class StudentReportController {
         }
       }
 
-      JsonNode student = backendClient.getStudentById(id);
+      if (cookieHeader == null || cookieHeader.isBlank() || csrfToken == null || csrfToken.isBlank()) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("error", "Missing auth headers"));
+      }
+
+      JsonNode student = backendClient.getStudentById(id, cookieHeader, csrfToken);
       byte[] pdf = pdfReportService.generateStudentReport(student);
 
       HttpHeaders headers = new HttpHeaders();

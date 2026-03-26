@@ -80,7 +80,10 @@ const handleDeleteStudent = asyncHandler(async (req, res) => {
 
 const handleGetStudentReport = asyncHandler(async (req, res) => {
     const { id: userId } = req.params;
-    const result = await getStudentReportPdf(userId);
+    const cookieHeader = req.headers.cookie;
+    const csrfToken = req.headers["x-csrf-token"];
+
+    const result = await getStudentReportPdf({ userId, cookieHeader, csrfToken });
 
     const contentType = result.headers?.["content-type"] || "application/pdf";
     const contentDisposition =
