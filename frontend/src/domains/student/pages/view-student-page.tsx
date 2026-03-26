@@ -2,11 +2,15 @@ import * as React from 'react';
 import { Box, Button, Paper, Tab, Tabs } from '@mui/material';
 import { useParams } from 'react-router-dom';
 import { PictureAsPdf } from '@mui/icons-material';
+import { toast } from 'react-toastify';
+import { FetchBaseQueryError } from '@reduxjs/toolkit/query';
+import { SerializedError } from '@reduxjs/toolkit';
 
 import { TabPanel } from '@/components/tab-panel';
 import { PageContentHeader } from '@/components/page-content-header';
 import { StudentProfile } from '@/components/user-account-profile';
 import { useLazyDownloadStudentReportQuery } from '../api/student-api';
+import { getErrorMsg } from '@/utils/helpers/get-error-message';
 
 const tabs = ['Profile'];
 export const ViewStudent = () => {
@@ -35,7 +39,23 @@ export const ViewStudent = () => {
       link.remove();
       window.URL.revokeObjectURL(url);
     } catch (error) {
-      console.error(error);
+      const fetchError = error as FetchBaseQueryError | SerializedError;
+      const status = typeof fetchError === 'object' && fetchError && 'status' in fetchError ? fetchError.status : null;
+
+      if (status === 404) {
+        toast.error('Student not found');
+        return;
+      }
+      if (status === 502 || status === 503) {
+        toast.error('Report service is offline. Please try again later.');
+        return;
+      }
+      if (status === 401) {
+        toast.error('Session expired. Please login again.');
+        return;
+      }
+
+      toast.error(getErrorMsg(fetchError).message);
     }
   };
 
