@@ -1,0 +1,11 @@
+/Users/osamaalek/frontendProjects/assignment/Java-service/src/main/java/com/assignment/javaservice/JavaServiceApplication.java
+/Users/osamaalek/frontendProjects/assignment/Java-service/src/main/java/com/assignment/javaservice/client/BackendCallFailedException.java
+/Users/osamaalek/frontendProjects/assignment/Java-service/src/main/java/com/assignment/javaservice/client/BackendClient.java
+/Users/osamaalek/frontendProjects/assignment/Java-service/src/main/java/com/assignment/javaservice/client/BackendNotFoundException.java
+/Users/osamaalek/frontendProjects/assignment/Java-service/src/main/java/com/assignment/javaservice/client/BackendSession.java
+/Users/osamaalek/frontendProjects/assignment/Java-service/src/main/java/com/assignment/javaservice/client/BackendSessionManager.java
+/Users/osamaalek/frontendProjects/assignment/Java-service/src/main/java/com/assignment/javaservice/client/BackendUnavailableException.java
+/Users/osamaalek/frontendProjects/assignment/Java-service/src/main/java/com/assignment/javaservice/config/AppConfig.java
+/Users/osamaalek/frontendProjects/assignment/Java-service/src/main/java/com/assignment/javaservice/config/BackendProperties.java
+/Users/osamaalek/frontendProjects/assignment/Java-service/src/main/java/com/assignment/javaservice/controller/StudentReportController.java
+/Users/osamaalek/frontendProjects/assignment/Java-service/src/main/java/com/assignment/javaservice/service/PdfReportService.java

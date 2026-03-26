@@ -1,0 +1,44 @@
+#!/bin/sh
+# ----------------------------------------------------------------------------
+# Maven Wrapper Bootstrap Script
+#
+# This script downloads the Maven Wrapper JAR (if needed) and then delegates
+# to it. Intended to make builds reproducible without requiring a preinstalled
+# Maven on the machine.
+# ----------------------------------------------------------------------------
+
+set -euf
+
+BASE_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+MAVEN_PROJECTBASEDIR="$BASE_DIR"
+
+WRAPPER_DIR="$BASE_DIR/.mvn/wrapper"
+WRAPPER_JAR="$WRAPPER_DIR/maven-wrapper.jar"
+WRAPPER_PROPERTIES="$WRAPPER_DIR/maven-wrapper.properties"
+DOWNLOADER_SRC="$WRAPPER_DIR/MavenWrapperDownloader.java"
+
+if [ ! -f "$WRAPPER_PROPERTIES" ]; then
+  echo "Missing $WRAPPER_PROPERTIES" >&2
+  exit 1
+fi
+
+if [ ! -f "$WRAPPER_JAR" ]; then
+  if [ ! -f "$DOWNLOADER_SRC" ]; then
+    echo "Missing $DOWNLOADER_SRC" >&2
+    exit 1
+  fi
+
+  echo "Maven Wrapper jar not found, downloading..."
+  (
+    cd "$BASE_DIR"
+    "${JAVA_HOME:-}/bin/javac" -version >/dev/null 2>&1 || true
+    javac "$DOWNLOADER_SRC"
+    java -cp "$WRAPPER_DIR" MavenWrapperDownloader "$BASE_DIR"
+  )
+fi
+
+exec java \
+  "-Dmaven.multiModuleProjectDirectory=$MAVEN_PROJECTBASEDIR" \
+  -classpath "$WRAPPER_JAR" \
+  org.apache.maven.wrapper.MavenWrapperMain \
+  "$@"
